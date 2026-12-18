@@ -1,0 +1,34 @@
+name: Daily Price Tracker
+
+on:
+  schedule:
+    - cron: "0 1 * * *"   # UTC 01:00 = 台灣時間 09:00
+  workflow_dispatch:      # 可以在 Actions 頁面按按鈕手動測一次
+
+permissions:
+  contents: write
+
+jobs:
+  run-tracker:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repo
+        uses: actions/checkout@v4
+
+      - name: Set up Python
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run tracker
+        run: python tracker.py
+
+      - name: Commit updated prices.csv
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add prices.csv
+          git diff --staged --quiet || (git commit -m "chore: update prices.csv" && git push)
